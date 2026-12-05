@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AuthHeroShell from '../../components/AuthHeroShell';
 import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 
 const SIGNUP_HERO_PHOTO = require('../../../assets/images/onboarding-3-dark.jpg');
@@ -128,7 +128,7 @@ export default function SignupScreen({ navigation }) {
         />
       </AuthHeroShell>
 
-      <Modal
+      <MobileModal
         visible={Boolean(legalModal)}
         transparent
         animationType="fade"
@@ -149,7 +149,7 @@ export default function SignupScreen({ navigation }) {
             <CustomButton title="Close" size="md" onPress={() => setLegalModal(null)} />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </>
   );
 }

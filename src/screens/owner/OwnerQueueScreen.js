@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
 import EmptyState from '../../components/EmptyState';
 import Header from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 
@@ -180,7 +180,7 @@ export default function OwnerQueueScreen({ navigation }) {
         />
       </View>
 
-      <Modal
+      <MobileModal
         visible={walkInOpen}
         transparent
         animationType="fade"
@@ -231,7 +231,7 @@ export default function OwnerQueueScreen({ navigation }) {
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

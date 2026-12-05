@@ -1,57 +1,59 @@
 import React from 'react';
 import {
-  Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import MobileModal from './MobileModal';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
 
 const SCREEN_GROUPS = [
   {
-    section: 'Splash & Onboarding (4 Screens)',
+    section: 'WELCOME EXPERIENCE',
     items: [
-      { id: 'Splash', title: 'Splash Screen', subtitle: 'Brand reveal + aura backdrop', icon: 'sparkles-outline' },
-      { id: 'Onboarding', title: 'Onboarding Slides (1–3)', subtitle: 'Full-bleed 3-step showcase', icon: 'images-outline' },
+      { id: 'Splash', title: 'App Launch', subtitle: 'Signature brand arrival screen', icon: 'sparkles-outline' },
+      { id: 'Onboarding', title: 'Welcome Highlights', subtitle: 'Guided 3-step product walkthrough', icon: 'images-outline' },
     ],
   },
   {
-    section: 'Authentication Flow (5 Screens)',
+    section: 'ACCOUNT & SECURITY',
     items: [
-      { id: 'Login', title: 'Login Screen', subtitle: 'Email/phone & Google sign in', icon: 'log-in-outline' },
-      { id: 'Signup', title: 'Create Account', subtitle: 'Full registration UI', icon: 'person-add-outline' },
-      { id: 'OtpVerification', title: 'OTP Verification', subtitle: '6-digit security verification', icon: 'shield-checkmark-outline' },
-      { id: 'ForgotPassword', title: 'Forgot Password', subtitle: 'Account recovery request', icon: 'help-circle-outline' },
-      { id: 'ResetPassword', title: 'Reset Password', subtitle: 'New password setup', icon: 'key-outline' },
+      { id: 'Login', title: 'Member Sign In', subtitle: 'Quick access with email, mobile or Google', icon: 'log-in-outline' },
+      { id: 'Signup', title: 'Create Account', subtitle: 'New member profile registration', icon: 'person-add-outline' },
+      { id: 'OtpVerification', title: 'Mobile Verification', subtitle: '6-digit SMS security verification', icon: 'shield-checkmark-outline' },
+      { id: 'ForgotPassword', title: 'Recover Access', subtitle: 'Request a password reset code', icon: 'help-circle-outline' },
+      { id: 'ResetPassword', title: 'Set New Password', subtitle: 'Update your account credentials', icon: 'key-outline' },
     ],
   },
   {
-    section: 'Customer App (10 Screens)',
+    section: 'CUSTOMER EXPERIENCE',
     items: [
-      { id: 'CustomerHome', title: 'Customer Home', subtitle: 'Nearby salons, wait & budget filters', icon: 'home-outline' },
-      { id: 'CustomerExplore', title: 'Explore Salons', subtitle: 'Search, filter & compare lines', icon: 'search-outline' },
-      { id: 'SalonDetails', title: 'Salon Details', subtitle: 'Live waiting count, hours & reviews', icon: 'storefront-outline' },
-      { id: 'ServiceSelection', title: 'Select Services', subtitle: 'Menu pricing, duration & slots', icon: 'cut-outline' },
-      { id: 'BookingConfirmation', title: 'Booking Confirmed', subtitle: 'Confirmation receipt & booking ID', icon: 'checkmark-circle-outline' },
-      { id: 'LiveQueue', title: 'Live Queue Tracker', subtitle: 'Real-time token ring & wait time', icon: 'time-outline' },
-      { id: 'CustomerBookings', title: 'My Bookings', subtitle: 'Upcoming, completed & cancelled', icon: 'calendar-outline' },
-      { id: 'CustomerFavorites', title: 'My Favorites', subtitle: 'Saved salons & quick re-book', icon: 'heart-outline' },
-      { id: 'Notifications', title: 'Notifications', subtitle: 'Queue & booking updates', icon: 'notifications-outline' },
-      { id: 'CustomerProfile', title: 'Customer Profile', subtitle: 'Account settings & mode switch', icon: 'person-outline' },
+      { id: 'CustomerHome', title: 'Salon Home', subtitle: 'Nearby salons, live crowds & wait times', icon: 'home-outline' },
+      { id: 'CustomerExplore', title: 'Discover Salons', subtitle: 'Search, filter & compare wait lines', icon: 'search-outline' },
+      { id: 'SalonDetails', title: 'Salon Profile', subtitle: 'Live queue status, services & reviews', icon: 'storefront-outline' },
+      { id: 'ServiceSelection', title: 'Choose Services', subtitle: 'Pick treatments, stylist & time slot', icon: 'cut-outline' },
+      { id: 'BookingConfirmation', title: 'Booking Confirmed', subtitle: 'Appointment receipt & booking pass', icon: 'checkmark-circle-outline' },
+      { id: 'LiveQueue', title: 'Live Queue Pass', subtitle: 'Real-time token tracker & arrival timing', icon: 'time-outline' },
+      { id: 'CustomerBookings', title: 'My Appointments', subtitle: 'Upcoming, completed & past visits', icon: 'calendar-outline' },
+      { id: 'CustomerFavorites', title: 'Saved Salons', subtitle: 'Your favorite studios for fast rebooking', icon: 'heart-outline' },
+      { id: 'Notifications', title: 'Activity Alerts', subtitle: 'Turn reminders & booking updates', icon: 'notifications-outline' },
+      { id: 'CustomerProfile', title: 'Account Settings', subtitle: 'Manage profile & Partner Desk access', icon: 'person-outline' },
     ],
   },
   {
-    section: 'Salon Owner Panel (5 Screens)',
+    section: 'PARTNER SALON DESK',
     items: [
-      { id: 'OwnerDashboard', title: 'Owner Dashboard', subtitle: 'KPIs, daily bookings chart & controls', icon: 'grid-outline' },
-      { id: 'OwnerQueue', title: 'Queue Management', subtitle: 'Call next guest & add walk-ins', icon: 'people-outline' },
-      { id: 'OwnerAppointments', title: 'Owner Appointments', subtitle: 'Manage scheduled bookings', icon: 'calendar-clear-outline' },
-      { id: 'OwnerManage', title: 'Services, Staff & Profile', subtitle: 'Edit pricing, stylists & hours', icon: 'construct-outline' },
-      { id: 'OwnerRegisterSalon', title: 'Register New Salon', subtitle: 'Multi-salon onboarding wizard', icon: 'add-circle-outline' },
+      { id: 'OwnerDashboard', title: 'Partner Dashboard', subtitle: 'Live shop status, walk-ins & app bookings', icon: 'grid-outline' },
+      { id: 'OwnerQueue', title: 'Queue Overview', subtitle: 'Track active walk-in & app guests', icon: 'people-outline' },
+      { id: 'OwnerAppointments', title: 'Partner Bookings', subtitle: 'View scheduled online appointments', icon: 'calendar-clear-outline' },
+      { id: 'OwnerManage', title: 'Menu & Studio', subtitle: 'Update services, prices & studio hours', icon: 'construct-outline' },
+      { id: 'OwnerRegisterSalon', title: 'Partner Onboarding', subtitle: 'Register your salon with 1-year plan', icon: 'add-circle-outline' },
     ],
   },
 ];
@@ -66,84 +68,142 @@ export default function ScreenShowcaseModal({
   onSelectScreen,
 }) {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isDesktopWeb = Platform.OS === 'web' && width > 540;
+  const webOverlayHeight = isDesktopWeb
+    ? Math.min(Math.max(height - 28, 720), 896)
+    : height;
+  const webSheetHeight = Math.max(webOverlayHeight - 36, 480);
+
+  const sheetBody = (
+    <View
+      style={[
+        styles.overlay,
+        Platform.OS === 'web' && { height: webOverlayHeight },
+      ]}
+    >
+      <Pressable
+        style={styles.backdropTapStrip}
+        onPress={onClose}
+        accessibilityLabel="Close All App Screens"
+      />
+      <View
+        style={[
+          styles.sheet,
+          Platform.OS === 'web' && { height: webSheetHeight },
+          { paddingBottom: Math.max(insets.bottom + SPACING.md, SPACING.lg) },
+        ]}
+      >
+        <View style={styles.header}>
+          <View style={{ flex: 1, paddingRight: SPACING.sm }}>
+            <Text style={styles.eyebrow}>QUICK NAVIGATION</Text>
+            <Text style={styles.title} numberOfLines={1}>
+              App Sections
+            </Text>
+          </View>
+          <Pressable onPress={onClose} hitSlop={10} style={styles.closeBtn}>
+            <Ionicons name="close" size={20} color={COLORS.textPrimary} />
+          </Pressable>
+        </View>
+
+        <ScrollView
+          style={[
+            styles.scrollView,
+            Platform.OS === 'web' && styles.webScrollFix,
+          ]}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          contentContainerStyle={styles.scrollContent}
+        >
+          {SCREEN_GROUPS.map((group) => (
+            <View key={group.section} style={styles.groupBlock}>
+              <Text style={styles.groupTitle}>{group.section}</Text>
+              <View style={styles.groupCard}>
+                {group.items.map((item, idx) => (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => {
+                      onClose?.();
+                      onSelectScreen?.(item.id);
+                    }}
+                    style={({ pressed }) => [
+                      styles.row,
+                      idx < group.items.length - 1 && styles.rowBorder,
+                      pressed && styles.rowPressed,
+                    ]}
+                  >
+                    <View style={styles.iconCircle}>
+                      <Ionicons name={item.icon} size={18} color={COLORS.accentLight} />
+                    </View>
+                    <View style={styles.metaCol}>
+                      <Text style={styles.rowTitle}>{item.title}</Text>
+                      <Text style={styles.rowSub}>{item.subtitle}</Text>
+                    </View>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={17}
+                      color={COLORS.textMuted}
+                    />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+    </View>
+  );
+
+  // Render inline inside MobileStageWrapper on Web so it stays inside the 430px phone frame
+  if (Platform.OS === 'web') {
+    if (!visible) return null;
+    return (
+      <View style={[styles.webFrameOverlay, { height: webOverlayHeight }]}>
+        {sheetBody}
+      </View>
+    );
+  }
 
   return (
-    <Modal
+    <MobileModal
       visible={visible}
       transparent
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
-        <View
-          style={[
-            styles.sheet,
-            { paddingBottom: Math.max(insets.bottom + SPACING.md, SPACING.xl) },
-          ]}
-        >
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.eyebrow}>COMPLETE UI DIRECTORY</Text>
-              <Text style={styles.title}>All App Screens (22 Views)</Text>
-            </View>
-            <Pressable onPress={onClose} hitSlop={10} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color={COLORS.textPrimary} />
-            </Pressable>
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}
-          >
-            {SCREEN_GROUPS.map((group) => (
-              <View key={group.section} style={styles.groupBlock}>
-                <Text style={styles.groupTitle}>{group.section}</Text>
-                <View style={styles.groupCard}>
-                  {group.items.map((item, idx) => (
-                    <Pressable
-                      key={item.id}
-                      onPress={() => {
-                        onClose?.();
-                        onSelectScreen?.(item.id);
-                      }}
-                      style={({ pressed }) => [
-                        styles.row,
-                        idx < group.items.length - 1 && styles.rowBorder,
-                        pressed && styles.rowPressed,
-                      ]}
-                    >
-                      <View style={styles.iconCircle}>
-                        <Ionicons name={item.icon} size={18} color={COLORS.accentLight} />
-                      </View>
-                      <View style={styles.metaCol}>
-                        <Text style={styles.rowTitle}>{item.title}</Text>
-                        <Text style={styles.rowSub}>{item.subtitle}</Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={17}
-                        color={COLORS.textMuted}
-                      />
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+      {sheetBody}
+    </MobileModal>
   );
 }
 
 const styles = StyleSheet.create({
+  webFrameOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    maxWidth: 430,
+    width: '100%',
+    alignSelf: 'center',
+    overflow: 'hidden',
+    zIndex: 100,
+  },
   overlay: {
     flex: 1,
+    minHeight: 0,
+    maxWidth: 430,
+    width: '100%',
+    alignSelf: 'center',
     backgroundColor: 'rgba(3, 6, 14, 0.86)',
-    justifyContent: 'flex-end',
+  },
+  backdropTapStrip: {
+    height: 36,
+    width: '100%',
   },
   sheet: {
-    maxHeight: '88%',
+    flex: 1,
+    minHeight: 0,
+    overflow: 'hidden',
     backgroundColor: '#0A101E',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
@@ -151,6 +211,15 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.14)',
     paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.lg,
+  },
+  scrollView: {
+    flex: 1,
+    minHeight: 0,
+  },
+  webScrollFix: {
+    overflowY: 'auto',
+    scrollbarWidth: 'none',
+    msOverflowStyle: 'none',
   },
   header: {
     flexDirection: 'row',
@@ -189,10 +258,10 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   groupTitle: {
-    fontSize: 12.5,
+    fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.4,
+    color: COLORS.champagne,
+    letterSpacing: 1.2,
     marginBottom: 8,
     marginLeft: 4,
   },
@@ -229,12 +298,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '600',
+    letterSpacing: -0.1,
     color: COLORS.textPrimary,
   },
   rowSub: {
     fontSize: 12.5,
+    lineHeight: 17,
     color: COLORS.textMuted,
     marginTop: 2,
   },

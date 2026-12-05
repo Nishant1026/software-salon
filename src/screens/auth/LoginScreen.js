@@ -77,7 +77,7 @@ export default function LoginScreen({ navigation, onOpenAllScreens }) {
               style={styles.allScreensPill}
             >
               <Ionicons name="grid-outline" size={14} color={COLORS.champagne} />
-              <Text style={styles.allScreensText}>Preview All App Screens (22 Views)</Text>
+              <Text style={styles.allScreensText}>Explore App Sections</Text>
             </Pressable>
           ) : null}
         </View>

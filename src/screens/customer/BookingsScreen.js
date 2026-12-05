@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import BookingCard from '../../components/BookingCard';
 import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
 import { BackButton } from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 import { SALON_IMAGES, TIME_SLOTS } from '../../data/mockSalons';
@@ -159,7 +159,7 @@ export default function BookingsScreen({ navigation, onSwitchTab, onScroll }) {
       </ScrollView>
 
       {/* Booking Details Modal */}
-      <Modal
+      <MobileModal
         visible={Boolean(detailBooking)}
         transparent
         animationType="fade"
@@ -198,10 +198,10 @@ export default function BookingsScreen({ navigation, onSwitchTab, onScroll }) {
             />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
 
       {/* Reschedule Modal */}
-      <Modal
+      <MobileModal
         visible={Boolean(rescheduleTarget)}
         transparent
         animationType="fade"
@@ -262,10 +262,10 @@ export default function BookingsScreen({ navigation, onSwitchTab, onScroll }) {
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
 
       {/* Directions Modal */}
-      <Modal
+      <MobileModal
         visible={Boolean(directionsSalon)}
         transparent
         animationType="fade"
@@ -291,7 +291,7 @@ export default function BookingsScreen({ navigation, onSwitchTab, onScroll }) {
             />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

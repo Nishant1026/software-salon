@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   Image,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import CustomButton from '../../components/CustomButton';
+import MobileModal from '../../components/MobileModal';
 import QueueStatusCard from '../../components/QueueStatusCard';
 import ServiceCard from '../../components/ServiceCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../constants/theme';
@@ -318,7 +318,7 @@ export default function SalonDetailsScreen({ navigation, route }) {
         </View>
       </ScrollView>
 
-      <Modal
+      <MobileModal
         visible={Boolean(previewImage)}
         transparent
         animationType="fade"
@@ -336,9 +336,9 @@ export default function SalonDetailsScreen({ navigation, route }) {
             />
           ) : null}
         </Pressable>
-      </Modal>
+      </MobileModal>
 
-      <Modal
+      <MobileModal
         visible={contactModal}
         transparent
         animationType="fade"
@@ -361,7 +361,7 @@ export default function SalonDetailsScreen({ navigation, route }) {
             />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

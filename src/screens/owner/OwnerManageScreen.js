@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Image,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
 import { BackButton } from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import ServiceCard from '../../components/ServiceCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
@@ -231,7 +231,7 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
         ) : null}
       </ScrollView>
 
-      <Modal
+      <MobileModal
         visible={serviceModal}
         transparent
         animationType="fade"
@@ -287,9 +287,9 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
 
-      <Modal
+      <MobileModal
         visible={staffModal}
         transparent
         animationType="fade"
@@ -345,7 +345,7 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

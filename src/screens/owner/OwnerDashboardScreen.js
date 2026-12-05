@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import CustomButton from '../../components/CustomButton';
 import { BackButton } from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 import { formatDurationLabel } from '../../utils/queueEngine';
@@ -256,7 +256,7 @@ export default function OwnerDashboardScreen({ navigation, onSwitchTab, onScroll
       </ScrollView>
 
       {/* Switch Active Salon Modal */}
-      <Modal
+      <MobileModal
         visible={salonPickerOpen}
         transparent
         animationType="fade"
@@ -297,7 +297,7 @@ export default function OwnerDashboardScreen({ navigation, onSwitchTab, onScroll
             />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

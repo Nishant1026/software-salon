@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AmbientBackdrop from '../../components/AmbientBackdrop';
 import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
 import { BackButton } from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 import { SALON_IMAGES } from '../../data/mockSalons';
@@ -69,7 +70,7 @@ export default function ProfileScreen({
       ? [
           {
             icon: 'grid-outline',
-            label: 'All App Screens (22 Views)',
+            label: 'Quick Navigation',
             onPress: onOpenAllScreens,
           },
         ]
@@ -136,7 +137,7 @@ export default function ProfileScreen({
         </View>
       </ScrollView>
 
-      <Modal
+      <MobileModal
         visible={editOpen}
         transparent
         animationType="fade"
@@ -185,9 +186,9 @@ export default function ProfileScreen({
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
 
-      <Modal
+      <MobileModal
         visible={Boolean(infoModal)}
         transparent
         animationType="fade"
@@ -207,7 +208,7 @@ export default function ProfileScreen({
             />
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

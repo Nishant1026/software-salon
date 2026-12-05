@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   Image,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AmbientBackdrop from '../../components/AmbientBackdrop';
+import MobileModal from '../../components/MobileModal';
 import SalonCard from '../../components/SalonCard';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
@@ -418,7 +418,7 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens, 
         ) : null}
       </ScrollView>
 
-      <Modal
+      <MobileModal
         visible={locationModalVisible}
         transparent
         animationType="fade"
@@ -457,7 +457,7 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens, 
             })}
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }

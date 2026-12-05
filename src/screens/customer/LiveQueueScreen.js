@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 import AmbientBackdrop from '../../components/AmbientBackdrop';
 import CustomButton from '../../components/CustomButton';
 import Header from '../../components/Header';
+import MobileModal from '../../components/MobileModal';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 import { formatClockAfterMinutes, formatDurationLabel } from '../../utils/queueEngine';
@@ -189,7 +190,7 @@ export default function LiveQueueScreen({ navigation, route }) {
         </View>
       </View>
 
-      <Modal
+      <MobileModal
         visible={confirmCancelOpen}
         transparent
         animationType="fade"
@@ -217,7 +218,7 @@ export default function LiveQueueScreen({ navigation, route }) {
             </View>
           </View>
         </View>
-      </Modal>
+      </MobileModal>
     </SafeAreaView>
   );
 }
