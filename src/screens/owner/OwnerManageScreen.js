@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
+import { BackButton } from '../../components/Header';
 import ServiceCard from '../../components/ServiceCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
@@ -20,7 +21,7 @@ import { useSalonData } from '../../context/SalonDataContext';
 /**
  * Frame 20 — Owner Services / Staff / Salon Profile Manager.
  */
-export default function OwnerManageScreen({ navigation, initialSection = 'services' }) {
+export default function OwnerManageScreen({ navigation, initialSection = 'services', onScroll }) {
   const {
     salons,
     activeOwnerSalonId,
@@ -54,6 +55,10 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
+        <BackButton
+          onPress={() => (navigation?.goBack ? navigation.goBack() : setAppMode('customer'))}
+          style={styles.backBtn}
+        />
         <Text style={styles.title}>
           {section === 'services'
             ? 'Services'
@@ -87,6 +92,8 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {section === 'services' ? (
           <>
@@ -141,6 +148,25 @@ export default function OwnerManageScreen({ navigation, initialSection = 'servic
 
         {section === 'profile' ? (
           <View style={styles.profileCard}>
+            <View style={styles.subCard}>
+              <View style={styles.subTopRow}>
+                <Text style={styles.subLabel}>ANNUAL PARTNER SUBSCRIPTION</Text>
+                <View style={styles.subActivePill}>
+                  <Text style={styles.subActiveText}>
+                    {salon.subscriptionStatus || 'Active'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.subPlanName}>
+                {salon.registrationPlan || '1-Year Partner Pass'} • ₹{salon.registrationFeePaid || 499}/yr
+              </Text>
+              <Text style={styles.subValidity}>
+                {salon.subscriptionStartDate && salon.subscriptionExpiryDate
+                  ? `Valid ${salon.subscriptionStartDate} – ${salon.subscriptionExpiryDate}`
+                  : '365-Day Partner Access Active'}
+              </Text>
+            </View>
+
             <Image
               source={salon.coverImage}
               style={styles.coverThumb}
@@ -330,9 +356,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
+  },
+  backBtn: {
+    marginRight: SPACING.sm + 2,
   },
   title: {
     ...TYPOGRAPHY.h1,
@@ -368,7 +399,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.base,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 96,
   },
   itemCard: {
     flexDirection: 'row',
@@ -400,6 +431,47 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: RADIUS.lg,
     marginBottom: SPACING.base,
+  },
+  subCard: {
+    backgroundColor: COLORS.champagneSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(226, 196, 141, 0.30)',
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.base,
+  },
+  subTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  subLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    color: COLORS.champagne,
+  },
+  subActivePill: {
+    backgroundColor: COLORS.successSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  subActiveText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: COLORS.success,
+  },
+  subPlanName: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  subValidity: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    marginTop: 2,
   },
   savedText: {
     ...TYPOGRAPHY.caption,

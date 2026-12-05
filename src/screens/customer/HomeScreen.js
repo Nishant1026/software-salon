@@ -38,7 +38,7 @@ function CategoryIcon({ cat }) {
   return <Ionicons name={cat.icon} size={23} color={COLORS.accentLight} />;
 }
 
-export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens }) {
+export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens, onScroll }) {
   const {
     customerProfile,
     selectedLocation,
@@ -72,7 +72,11 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens }
     if (quickFilter === 'top') {
       return [...salons].sort((a, b) => b.rating - a.rating);
     }
-    return [...salons].sort((a, b) => a.distanceKm - b.distanceKm);
+    return [...salons].sort((a, b) => {
+      if (a.isNewPartner && !b.isNewPartner) return -1;
+      if (!a.isNewPartner && b.isNewPartner) return 1;
+      return a.distanceKm - b.distanceKm;
+    });
   }, [salons, quickFilter]);
 
   const topRatedSalons = useMemo(
@@ -108,6 +112,8 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens }
         style={{ flex: 1, zIndex: 2 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {/* Executive Greeting & Avatar Header */}
         <View style={styles.topHeader}>
@@ -244,8 +250,10 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens }
               <Text style={styles.activeQueueTitle}>{activeQueueSalon.name}</Text>
               <Text style={styles.activeQueueSub}>
                 {activeUserQueueEntry.status === 'serving'
-                  ? 'It is your turn now!'
-                  : `${activeQueueTurn?.aheadCount ?? 0} ahead • Est. ~${formatDurationLabel(activeQueueTurn?.estimatedWaitMinutes ?? 0)} • Turn ${activeQueueTurn?.expectedTurnClock ?? ''}`}
+                  ? 'It is your turn now — head in!'
+                  : activeQueueTurn?.leaveHomeInMinutes === 0 || (activeQueueTurn?.aheadCount ?? 0) <= 1
+                  ? `${activeQueueTurn?.aheadCount ?? 0} ahead • Head to salon now!`
+                  : `${activeQueueTurn?.aheadCount ?? 0} ahead • Leave in ${formatDurationLabel(activeQueueTurn?.leaveHomeInMinutes)} (Turn ${activeQueueTurn?.expectedTurnClock ?? ''})`}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={22} color={COLORS.accentLight} />
@@ -323,7 +331,7 @@ export default function HomeScreen({ navigation, onSwitchTab, onOpenAllScreens }
         </ScrollView>
 
         <View style={styles.listPad}>
-          {nearbySalons.slice(0, 4).map((salon) => (
+          {nearbySalons.map((salon) => (
             <SalonCard
               key={`near-${salon.id}`}
               salon={salon}
@@ -460,7 +468,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 96,
   },
   topHeader: {
     flexDirection: 'row',

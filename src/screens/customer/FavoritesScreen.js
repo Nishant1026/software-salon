@@ -4,13 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
+import { BackButton } from '../../components/Header';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 
 /**
  * Frame 15 — My Favorites matching Midnight Navy wireframe.
  */
-export default function FavoritesScreen({ navigation, onSwitchTab }) {
+export default function FavoritesScreen({ navigation, onSwitchTab, onScroll }) {
   const { salons, favoriteIds, toggleFavorite } = useSalonData();
 
   const favoriteSalons = useMemo(
@@ -21,12 +22,18 @@ export default function FavoritesScreen({ navigation, onSwitchTab }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
+        <BackButton
+          onPress={() => (navigation?.goBack ? navigation.goBack() : onSwitchTab?.('Home'))}
+          style={styles.backBtn}
+        />
         <Text style={styles.title}>My Favorites</Text>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {favoriteSalons.length === 0 ? (
           <EmptyState
@@ -116,9 +123,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
+  },
+  backBtn: {
+    marginRight: SPACING.sm + 2,
   },
   title: {
     ...TYPOGRAPHY.h1,
@@ -126,7 +138,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 96,
   },
   card: {
     backgroundColor: COLORS.card,

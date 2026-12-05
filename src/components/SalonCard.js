@@ -23,6 +23,8 @@ export default function SalonCard({
 }) {
   const isHorizontal = variant === 'horizontal';
   const crowd = getCrowdStatus(salon.waitingCount, salon.isOpen);
+  const offlineCount = salon.offlineWaitingCount ?? 0;
+  const onlineCount = salon.onlineWaitingCount ?? 0;
 
   if (isHorizontal) {
     return (
@@ -62,9 +64,23 @@ export default function SalonCard({
             <Text style={styles.metaSep}>•</Text>
             <Text style={styles.metaSecondary}>{salon.distanceKm} km</Text>
             <Text style={styles.metaSep}>•</Text>
-            <Text style={styles.metaSecondary} numberOfLines={1}>
-              {salon.isOpen ? 'Open now' : 'Closed'}
+            <Text
+              style={[
+                styles.metaSecondary,
+                { color: salon.isOpen ? COLORS.success : COLORS.error, fontWeight: '600' },
+              ]}
+              numberOfLines={1}
+            >
+              {salon.isOpen ? 'Online' : 'Offline'}
             </Text>
+            {salon.isNewPartner ? (
+              <>
+                <Text style={styles.metaSep}>•</Text>
+                <Text style={{ fontSize: 10.5, fontWeight: '800', color: COLORS.champagne }}>
+                  NEW
+                </Text>
+              </>
+            ) : null}
           </View>
 
           <View style={styles.rowBottomLine}>
@@ -72,8 +88,8 @@ export default function SalonCard({
               <View style={[styles.dot, { backgroundColor: crowd.color }]} />
               <Text style={[styles.crowdPillText, { color: crowd.color }]} numberOfLines={1}>
                 {salon.isOpen
-                  ? `${salon.waitingCount} waiting • ~${formatDurationLabel(salon.estimatedWaitMinutes)}`
-                  : `Opens ${salon.openingHours.split('–')[0]}`}
+                  ? `${salon.waitingCount} wait (Off ${offlineCount} • App ${onlineCount}) • ~${formatDurationLabel(salon.estimatedWaitMinutes)}`
+                  : `Offline • Opens ${salon.openingHours.split('–')[0]}`}
               </Text>
             </View>
 
@@ -173,8 +189,8 @@ export default function SalonCard({
           <View style={[styles.dot, { backgroundColor: crowd.color }]} />
           <Text style={styles.heroWaitText} numberOfLines={1}>
             {salon.isOpen
-              ? `${salon.waitingCount} members in line  •  Est. ~${formatDurationLabel(salon.estimatedWaitMinutes)} (${crowd.label})`
-              : `Opens ${salon.openingHours.split('–')[0]}`}
+              ? `${salon.waitingCount} wait (Off ${offlineCount} • App ${onlineCount}) • ~${formatDurationLabel(salon.estimatedWaitMinutes)}`
+              : `Offline • Opens ${salon.openingHours.split('–')[0]}`}
           </Text>
           <Ionicons name="arrow-forward" size={14} color={COLORS.accentLight} />
         </View>

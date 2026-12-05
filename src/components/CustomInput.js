@@ -26,6 +26,8 @@ export default function CustomInput({
   onSubmitEditing,
   editable = true,
   maxLength,
+  multiline = false,
+  numberOfLines = 1,
   containerStyle,
 }) {
   const [isFocused, setIsFocused] = useState(false);
@@ -40,6 +42,7 @@ export default function CustomInput({
       <View
         style={[
           styles.inputContainer,
+          multiline && styles.inputContainerMultiline,
           isFocused && styles.inputFocused,
           Boolean(error) && styles.inputError,
           !editable && styles.inputDisabled,
@@ -56,7 +59,7 @@ export default function CustomInput({
                 ? COLORS.accent
                 : COLORS.textSecondary
             }
-            style={styles.leftIcon}
+            style={[styles.leftIcon, multiline && styles.leftIconMultiline]}
           />
         ) : null}
 
@@ -69,13 +72,16 @@ export default function CustomInput({
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
-          returnKeyType={returnKeyType}
+          returnKeyType={multiline ? 'default' : returnKeyType}
           onSubmitEditing={onSubmitEditing}
           editable={editable}
           maxLength={maxLength}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          textAlignVertical={multiline ? 'top' : 'center'}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          style={styles.input}
+          style={[styles.input, multiline && styles.inputMultiline]}
           accessibilityLabel={label || placeholder}
         />
 
@@ -128,6 +134,20 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     minHeight: 56,
     paddingHorizontal: SPACING.base,
+  },
+  inputContainerMultiline: {
+    alignItems: 'flex-start',
+    minHeight: 88,
+    paddingTop: SPACING.sm + 2,
+    paddingBottom: SPACING.sm + 2,
+  },
+  leftIconMultiline: {
+    marginTop: 4,
+  },
+  inputMultiline: {
+    paddingVertical: 2,
+    minHeight: 68,
+    lineHeight: 21,
   },
   inputFocused: {
     borderColor: COLORS.accentBright,

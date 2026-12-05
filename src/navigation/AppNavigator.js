@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import BottomNavigation from '../components/BottomNavigation';
@@ -32,10 +32,12 @@ import ServiceSelectionScreen from '../screens/customer/ServiceSelectionScreen';
 
 // Owner Screens
 import OwnerAppointmentsScreen from '../screens/owner/OwnerAppointmentsScreen';
+import OwnerAuthScreen from '../screens/owner/OwnerAuthScreen';
 import OwnerDashboardScreen from '../screens/owner/OwnerDashboardScreen';
 import OwnerManageScreen from '../screens/owner/OwnerManageScreen';
 import OwnerQueueScreen from '../screens/owner/OwnerQueueScreen';
 import OwnerRegisterSalonScreen from '../screens/owner/OwnerRegisterSalonScreen';
+import VendorBusinessSetupScreen from '../screens/owner/VendorBusinessSetupScreen';
 
 const CUSTOMER_TABS = [
   { key: 'Home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
@@ -60,6 +62,7 @@ const STACK_SCREENS = {
   Notifications: NotificationsScreen,
   OwnerQueue: OwnerQueueScreen,
   OwnerRegisterSalon: OwnerRegisterSalonScreen,
+  VendorBusinessSetup: VendorBusinessSetupScreen,
 };
 
 const AUTH_SCREENS = {
@@ -74,6 +77,8 @@ export default function AppNavigator() {
   const {
     appMode,
     setAppMode,
+    vendorSession,
+    activeOwnerSalonId,
     salons,
     queueEntries,
     bookings,
@@ -89,6 +94,27 @@ export default function AppNavigator() {
   const [exploreParams, setExploreParams] = useState({});
   const [ownerTab, setOwnerTab] = useState('Dashboard');
   const [stack, setStack] = useState([]);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    lastScrollYRef.current = 0;
+    setNavVisible(true);
+  }, [customerTab, ownerTab, appMode, stack.length, flowStage]);
+
+  function handleListScroll(event) {
+    const currentY = Math.max(0, event?.nativeEvent?.contentOffset?.y ?? 0);
+    const delta = currentY - lastScrollYRef.current;
+
+    if (currentY <= 16) {
+      setNavVisible(true);
+    } else if (delta > 6 && currentY > 36) {
+      setNavVisible(false);
+    } else if (delta < -6) {
+      setNavVisible(true);
+    }
+    lastScrollYRef.current = currentY;
+  }
 
   useEffect(() => {
     if (flowStage !== 'splash') return undefined;
@@ -127,8 +153,13 @@ export default function AppNavigator() {
           setCustomerTab('Home');
           return true;
         }
-        if (appMode === 'owner' && ownerTab !== 'Dashboard') {
-          setOwnerTab('Dashboard');
+        if (appMode === 'owner') {
+          if (ownerTab !== 'Dashboard') {
+            setOwnerTab('Dashboard');
+          } else {
+            setAppMode('customer');
+            setCustomerTab('Home');
+          }
           return true;
         }
       }
@@ -149,7 +180,26 @@ export default function AppNavigator() {
       );
     },
     goBack: () => {
-      setStack((prev) => (prev.length > 0 ? prev.slice(0, -1) : prev));
+      if (stack.length > 0) {
+        setStack((prev) => prev.slice(0, -1));
+        return;
+      }
+      if (appMode === 'owner') {
+        if (ownerTab !== 'Dashboard') {
+          setOwnerTab('Dashboard');
+        } else {
+          setAppMode('customer');
+          setCustomerTab('Home');
+          setStack([]);
+        }
+        return;
+      }
+      if (customerTab !== 'Home') {
+        setCustomerTab('Home');
+      } else {
+        setAuthStack([{ name: 'Login', params: {} }]);
+        setFlowStage('auth');
+      }
     },
     popToTop: () => {
       setStack([]);
@@ -310,38 +360,58 @@ export default function AppNavigator() {
       );
     }
   } else if (appMode === 'owner') {
-    content = (
-      <View style={styles.flex1}>
-        <View style={styles.flex1}>
-          {ownerTab === 'Dashboard' ? (
-            <OwnerDashboardScreen
-              navigation={navigation}
-              onSwitchTab={setOwnerTab}
-              onOpenAllScreens={() => setShowcaseOpen(true)}
-            />
-          ) : ownerTab === 'Appointments' ? (
-            <OwnerAppointmentsScreen navigation={navigation} />
-          ) : ownerTab === 'Services' ? (
-            <OwnerManageScreen
-              key="owner-services"
-              navigation={navigation}
-              initialSection="services"
-            />
-          ) : (
-            <OwnerManageScreen
-              key="owner-profile"
-              navigation={navigation}
-              initialSection="profile"
-            />
-          )}
-        </View>
-        <BottomNavigation
-          tabs={OWNER_TABS}
-          activeTab={ownerTab}
-          onSelectTab={setOwnerTab}
+    const activeVendorSalon =
+      salons.find((s) => s.id === activeOwnerSalonId) || salons[0];
+
+    if (!vendorSession?.isAuthenticated) {
+      content = <OwnerAuthScreen navigation={navigation} />;
+    } else if (activeVendorSalon && activeVendorSalon.setupCompleted === false) {
+      content = (
+        <VendorBusinessSetupScreen
+          navigation={navigation}
+          salon={activeVendorSalon}
+          isFirstSetup
+          onSwitchTab={setOwnerTab}
         />
-      </View>
-    );
+      );
+    } else {
+      content = (
+        <View style={styles.flex1}>
+          <View style={styles.flex1}>
+            {ownerTab === 'Dashboard' ? (
+              <OwnerDashboardScreen
+                navigation={navigation}
+                onSwitchTab={setOwnerTab}
+                onOpenAllScreens={() => setShowcaseOpen(true)}
+                onScroll={handleListScroll}
+              />
+            ) : ownerTab === 'Appointments' ? (
+              <OwnerAppointmentsScreen navigation={navigation} onScroll={handleListScroll} />
+            ) : ownerTab === 'Services' ? (
+              <OwnerManageScreen
+                key="owner-services"
+                navigation={navigation}
+                initialSection="services"
+                onScroll={handleListScroll}
+              />
+            ) : (
+              <OwnerManageScreen
+                key="owner-profile"
+                navigation={navigation}
+                initialSection="profile"
+                onScroll={handleListScroll}
+              />
+            )}
+          </View>
+          <BottomNavigation
+            tabs={OWNER_TABS}
+            activeTab={ownerTab}
+            onSelectTab={setOwnerTab}
+            visible={navVisible}
+          />
+        </View>
+      );
+    }
   } else {
     const upcomingCount =
       bookings.filter((b) => b.status === 'upcoming' || b.status === 'confirmed')
@@ -359,21 +429,25 @@ export default function AppNavigator() {
               navigation={navigation}
               onSwitchTab={handleSwitchCustomerTab}
               onOpenAllScreens={() => setShowcaseOpen(true)}
+              onScroll={handleListScroll}
             />
           ) : customerTab === 'Explore' ? (
             <ExploreScreen
               navigation={navigation}
               routeParams={exploreParams}
+              onScroll={handleListScroll}
             />
           ) : customerTab === 'Bookings' ? (
             <BookingsScreen
               navigation={navigation}
               onSwitchTab={handleSwitchCustomerTab}
+              onScroll={handleListScroll}
             />
           ) : customerTab === 'Favorites' ? (
             <FavoritesScreen
               navigation={navigation}
               onSwitchTab={handleSwitchCustomerTab}
+              onScroll={handleListScroll}
             />
           ) : (
             <ProfileScreen
@@ -385,6 +459,7 @@ export default function AppNavigator() {
                 setFlowStage('auth');
               }}
               onReplayOnboarding={() => setFlowStage('splash')}
+              onScroll={handleListScroll}
             />
           )}
         </View>
@@ -392,6 +467,7 @@ export default function AppNavigator() {
           tabs={customerTabsWithBadges}
           activeTab={customerTab}
           onSelectTab={handleSwitchCustomerTab}
+          visible={navVisible}
         />
       </View>
     );

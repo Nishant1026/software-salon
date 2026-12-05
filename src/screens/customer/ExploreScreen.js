@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import EmptyState from '../../components/EmptyState';
+import { BackButton } from '../../components/Header';
 import SalonCard from '../../components/SalonCard';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
@@ -25,7 +26,7 @@ const FILTER_PILLS = [
   { id: 'lowestPrice', label: 'Lowest Price' },
 ];
 
-export default function ExploreScreen({ navigation, routeParams }) {
+export default function ExploreScreen({ navigation, routeParams, onScroll }) {
   const { salons, favoriteIds, toggleFavorite } = useSalonData();
 
   const [query, setQuery] = useState('');
@@ -92,6 +93,7 @@ export default function ExploreScreen({ navigation, routeParams }) {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Search Bar matching Frame 9 */}
       <View style={styles.searchRow}>
+        <BackButton onPress={() => navigation?.goBack?.()} />
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={18} color={COLORS.textSecondary} />
           <TextInput
@@ -167,6 +169,8 @@ export default function ExploreScreen({ navigation, routeParams }) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.resultsScroll}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {filteredSalons.length === 0 ? (
           <EmptyState
@@ -201,10 +205,14 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
   },
   searchBar: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
@@ -274,6 +282,6 @@ const styles = StyleSheet.create({
   resultsScroll: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.base,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 96,
   },
 });

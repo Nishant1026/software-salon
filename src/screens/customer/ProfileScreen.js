@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AmbientBackdrop from '../../components/AmbientBackdrop';
 import CustomButton from '../../components/CustomButton';
 import CustomInput from '../../components/CustomInput';
+import { BackButton } from '../../components/Header';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 import { SALON_IMAGES } from '../../data/mockSalons';
@@ -18,6 +19,7 @@ export default function ProfileScreen({
   onOpenAllScreens,
   onOpenAuthPreview,
   onReplayOnboarding,
+  onScroll,
 }) {
   const { customerProfile, setCustomerProfile, setAppMode } = useSalonData();
 
@@ -86,8 +88,15 @@ export default function ProfileScreen({
         style={{ flex: 1, zIndex: 2 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
-        {/* Centered Profile Header with Real Photo Avatar */}
+        {/* Top Back Bar & Centered Profile Header with Real Photo Avatar */}
+        <View style={styles.topBackRow}>
+          <BackButton
+            onPress={() => (navigation?.goBack ? navigation.goBack() : onSwitchTab?.('Home'))}
+          />
+        </View>
         <View style={styles.profileHeader}>
           <View style={styles.avatar}>
             <Image
@@ -210,8 +219,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.xl,
-    paddingBottom: SPACING.xxl,
+    paddingTop: SPACING.md,
+    paddingBottom: 96,
+  },
+  topBackRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginBottom: SPACING.xs,
   },
   profileHeader: {
     alignItems: 'center',

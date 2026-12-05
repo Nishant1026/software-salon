@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../../components/CustomButton';
 import EmptyState from '../../components/EmptyState';
+import { BackButton } from '../../components/Header';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
 
@@ -12,8 +13,8 @@ const TABS = [
   { id: 'cancelled', label: 'Cancelled' },
 ];
 
-export default function OwnerAppointmentsScreen() {
-  const { salons, bookings, activeOwnerSalonId, updateBookingStatus } =
+export default function OwnerAppointmentsScreen({ navigation, onScroll }) {
+  const { salons, bookings, activeOwnerSalonId, updateBookingStatus, setAppMode } =
     useSalonData();
   const [activeTab, setActiveTab] = useState('upcoming');
 
@@ -33,8 +34,14 @@ export default function OwnerAppointmentsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Text style={TYPOGRAPHY.label}>{salon.name}</Text>
-        <Text style={styles.title}>Appointments</Text>
+        <BackButton
+          onPress={() => (navigation?.goBack ? navigation.goBack() : setAppMode('customer'))}
+          style={styles.backBtn}
+        />
+        <View style={styles.headerTextCol}>
+          <Text style={TYPOGRAPHY.label}>{salon.name}</Text>
+          <Text style={styles.title}>Appointments</Text>
+        </View>
       </View>
 
       <View style={styles.tabsRow}>
@@ -57,6 +64,8 @@ export default function OwnerAppointmentsScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {filtered.length === 0 ? (
           <EmptyState
@@ -120,9 +129,17 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
+  },
+  backBtn: {
+    marginRight: SPACING.sm + 2,
+  },
+  headerTextCol: {
+    flex: 1,
   },
   title: {
     ...TYPOGRAPHY.h1,
@@ -158,7 +175,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.base,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: 96,
   },
   card: {
     backgroundColor: COLORS.card,

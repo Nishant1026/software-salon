@@ -3,6 +3,29 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../constants/theme';
 
+export function BackButton({ onPress, label = 'Go back', style }) {
+  if (!onPress) return null;
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.backButton,
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      <Ionicons
+        name="chevron-back"
+        size={20}
+        color={COLORS.textPrimary}
+      />
+    </Pressable>
+  );
+}
+
 export default function Header({
   title,
   subtitle,
@@ -13,24 +36,7 @@ export default function Header({
   return (
     <View style={[styles.container, style]}>
       <View style={styles.leftSlot}>
-        {onBack ? (
-          <Pressable
-            onPress={onBack}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Ionicons
-              name="chevron-back"
-              size={20}
-              color={COLORS.textPrimary}
-            />
-          </Pressable>
-        ) : null}
+        <BackButton onPress={onBack} />
       </View>
 
       <View style={styles.centerSlot}>

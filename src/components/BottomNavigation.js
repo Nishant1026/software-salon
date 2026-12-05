@@ -1,15 +1,39 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADIUS, SPACING } from '../constants/theme';
 
-export default function BottomNavigation({ tabs, activeTab, onSelectTab }) {
+export default function BottomNavigation({ tabs, activeTab, onSelectTab, visible = true }) {
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 10);
+  const anim = useRef(new Animated.Value(visible ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.timing(anim, {
+      toValue: visible ? 1 : 0,
+      duration: 210,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [visible, anim]);
+
+  const translateY = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [96, 0],
+  });
 
   return (
-    <View style={[styles.container, { paddingBottom: bottomPad }]}>
+    <Animated.View
+      pointerEvents={visible ? 'auto' : 'none'}
+      style={[
+        styles.container,
+        {
+          paddingBottom: bottomPad,
+          opacity: anim,
+          transform: [{ translateY }],
+        },
+      ]}
+    >
       <View style={styles.innerRow}>
         {tabs.map((tab) => {
         const isActive = tab.key === activeTab;
@@ -46,12 +70,17 @@ export default function BottomNavigation({ tabs, activeTab, onSelectTab }) {
         );
       })}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
     backgroundColor: '#070B16',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.10)',

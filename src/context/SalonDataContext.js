@@ -53,6 +53,12 @@ export function SalonDataProvider({ children }) {
   ]);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [activeOwnerSalonId, setActiveOwnerSalonId] = useState('salon-urban');
+  const [vendorSession, setVendorSession] = useState({
+    isAuthenticated: false,
+    salonId: 'salon-urban',
+    vendorName: 'Rohan',
+    phone: '+91 98260 11223',
+  });
   const [clockNow, setClockNow] = useState(() => new Date());
 
   const hydratedRef = useRef(false);
@@ -88,6 +94,7 @@ export function SalonDataProvider({ children }) {
         if (Array.isArray(saved.recentlyViewedIds)) setRecentlyViewedIds(saved.recentlyViewedIds);
         if (Array.isArray(saved.notifications)) setNotifications(saved.notifications);
         if (saved.activeOwnerSalonId) setActiveOwnerSalonId(saved.activeOwnerSalonId);
+        if (saved.vendorSession) setVendorSession(saved.vendorSession);
       }
       hydratedRef.current = true;
     })();
@@ -110,6 +117,7 @@ export function SalonDataProvider({ children }) {
       recentlyViewedIds,
       notifications,
       activeOwnerSalonId,
+      vendorSession,
     });
   }, [
     selectedLocation,
@@ -121,6 +129,7 @@ export function SalonDataProvider({ children }) {
     recentlyViewedIds,
     notifications,
     activeOwnerSalonId,
+    vendorSession,
   ]);
 
   // Live 30s heartbeat so expectedTurnClock & wait estimates stay accurate
@@ -482,13 +491,17 @@ export function SalonDataProvider({ children }) {
   }
 
   function completeQueueService(salonId, entryId) {
-    const target = queueEntries.find((q) => q.id === entryId);
-    setQueueEntries((prev) =>
-      prev.map((q) => (q.id === entryId ? { ...q, status: 'completed' } : q))
+    const resolvedEntryId = entryId || salonId;
+    const target = queueEntries.find((q) => q.id === resolvedEntryId);
+    const resolvedSalonId = target?.salonId || salonId;
+
+    const updated = queueEntries.map((q) =>
+      q.id === resolvedEntryId ? { ...q, status: 'completed' } : q
     );
+    setQueueEntries(updated);
     setSalons((prev) =>
       prev.map((s) =>
-        s.id === salonId ? { ...s, lastUpdated: 'Just now' } : s
+        s.id === resolvedSalonId ? { ...s, lastUpdated: 'Just now' } : s
       )
     );
     if (target?.isCurrentUser) {
@@ -496,8 +509,20 @@ export function SalonDataProvider({ children }) {
         type: 'completed',
         title: 'Service Completed',
         body: `Thank you for visiting! Token ${target.tokenNumber} is marked completed.`,
-        salonId,
+        salonId: resolvedSalonId,
       });
+    } else {
+      const nextWaiting = updated.find(
+        (q) => q.salonId === resolvedSalonId && q.status === 'waiting'
+      );
+      if (nextWaiting?.isCurrentUser) {
+        pushNotification({
+          type: 'turn',
+          title: 'Your Turn Is Next — Head In Now',
+          body: `Token ${nextWaiting.tokenNumber} is up next. Leave now for your haircut!`,
+          salonId: resolvedSalonId,
+        });
+      }
     }
   }
 
@@ -535,14 +560,26 @@ export function SalonDataProvider({ children }) {
     );
     if (waitingWalkIns.length === 0) return false;
     const lastEntry = waitingWalkIns[waitingWalkIns.length - 1];
-    setQueueEntries((prev) =>
-      prev.map((q) => (q.id === lastEntry.id ? { ...q, status: 'cancelled' } : q))
+    const updated = queueEntries.map((q) =>
+      q.id === lastEntry.id ? { ...q, status: 'cancelled' } : q
     );
+    setQueueEntries(updated);
     setSalons((prev) =>
       prev.map((s) =>
         s.id === salonId ? { ...s, lastUpdated: 'Just now' } : s
       )
     );
+    const nextWaiting = updated.find(
+      (q) => q.salonId === salonId && q.status === 'waiting'
+    );
+    if (nextWaiting?.isCurrentUser) {
+      pushNotification({
+        type: 'turn',
+        title: "You're Up Next — Head to Salon",
+        body: `Walk-in cleared! Token ${nextWaiting.tokenNumber} is now first in line.`,
+        salonId,
+      });
+    }
     return true;
   }
 
@@ -707,46 +744,185 @@ export function SalonDataProvider({ children }) {
     );
   }
 
+  function loginVendor({ phone = '', pin = '', salonId } = {}) {
+    const digits = phone.replace(/\D/g, '');
+    const matchedByPhone =
+      digits.length >= 6
+        ? salons.find((s) => (s.phone || '').replace(/\D/g, '').endsWith(digits.slice(-8)))
+        : null;
+    const targetSalon =
+      salons.find((s) => s.id === salonId) ||
+      matchedByPhone ||
+      salons.find((s) => s.id === activeOwnerSalonId) ||
+      salons[0];
+
+    const expectedPin = targetSalon?.partnerPin || '1234';
+    if (pin && targetSalon?.partnerPin && pin.trim() !== expectedPin) {
+      return { ok: false, error: 'Incorrect PIN for this mobile number.' };
+    }
+
+    const resolvedId = targetSalon?.id || 'salon-urban';
+    const resolvedName =
+      targetSalon?.ownerName || targetSalon?.staff?.[0]?.name?.split(' ')[0] || 'Partner';
+
+    setActiveOwnerSalonId(resolvedId);
+    setVendorSession({
+      isAuthenticated: true,
+      salonId: resolvedId,
+      vendorName: resolvedName,
+      phone: phone.trim() || targetSalon?.phone || '+91 98260 11223',
+    });
+    return { ok: true, salon: targetSalon };
+  }
+
+  function logoutVendor() {
+    setVendorSession((prev) => ({
+      ...prev,
+      isAuthenticated: false,
+    }));
+  }
+
+  function completeVendorSetup(salonId, payload) {
+    const cleanedServices = (payload.services || [])
+      .filter((s) => s.name?.trim() && Number(s.price) > 0)
+      .map((s, idx) => ({
+        id: s.id || `srv-${Date.now()}-${idx}`,
+        name: s.name.trim(),
+        category: s.category || 'Haircut',
+        price: Number(s.price),
+        duration: Number(s.duration) || 30,
+        popular: idx === 0 || Boolean(s.popular),
+        description: s.description || 'Salon service.',
+      }));
+
+    const categories = Array.from(
+      new Set(cleanedServices.map((s) => s.category || 'Haircut'))
+    );
+
+    setSalons((prev) =>
+      prev.map((s) =>
+        s.id === salonId
+          ? {
+              ...s,
+              setupCompleted: true,
+              isOpen: true,
+              tagline: payload.tagline?.trim() || s.tagline,
+              description: payload.description?.trim() || s.description,
+              openingHours: payload.openingHours?.trim() || s.openingHours,
+              address: payload.address?.trim() || s.address,
+              phone: payload.phone?.trim() || s.phone,
+              services: cleanedServices.length > 0 ? cleanedServices : s.services,
+              categories: categories.length > 0 ? categories : s.categories,
+              lastUpdated: 'Just listed live',
+            }
+          : s
+      )
+    );
+    setActiveOwnerSalonId(salonId);
+
+    pushNotification({
+      type: 'confirmed',
+      title: 'Business Profile Live on Home',
+      body: 'All service prices & shop details are now visible to customers.',
+      salonId,
+    });
+  }
+
+  function formatYearValidityDates() {
+    const start = new Date();
+    const end = new Date(start);
+    end.setFullYear(end.getFullYear() + 1);
+    const fmt = (d) =>
+      d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+    return {
+      startDate: fmt(start),
+      expiryDate: fmt(end),
+    };
+  }
+
   function registerNewSalon(input) {
+    const planPrice = Number(input.planPrice) || 499;
+    const planLabel = input.planLabel || '1-Year Partner Pass';
+    const ownerName = input.ownerName?.trim() || 'Partner Owner';
+    const shouldAutoSignIn = input.autoSignIn !== false;
+    const shouldSkipSetup = Boolean(input.skipSetup);
+    const { startDate, expiryDate } = formatYearValidityDates();
+    const subscriptionId = `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
+
     const newSalon = {
       id: `salon-${Date.now()}`,
-      ownerId: 'owner-1',
+      ownerId: `owner-${Date.now()}`,
+      ownerName,
+      partnerPin: input.pin?.trim() || '1234',
+      registrationPlan: planLabel,
+      billingCycle: '1 Year',
+      registrationFeePaid: planPrice,
+      subscriptionId,
+      subscriptionStatus: 'Active',
+      subscriptionStartDate: startDate,
+      subscriptionExpiryDate: expiryDate,
+      paymentMethod: input.paymentMethod || 'UPI',
+      otpVerified: true,
+      setupCompleted: shouldSkipSetup,
+      isNewPartner: true,
       name: input.name.trim(),
-      tagline: input.tagline?.trim() || 'Registered Partner Salon',
+      tagline: input.tagline?.trim() || 'Hair, Beard & Grooming Studio',
       description:
         input.description?.trim() ||
-        'Newly registered salon offering real-time queue clarity and effortless appointment booking.',
+        'Verified partner salon offering live wait-time visibility and online appointments.',
       address: input.address.trim(),
-      distanceKm: 1.5,
+      distanceKm: 0.4,
       rating: 5.0,
       reviewCount: 1,
-      isOpen: true,
+      isOpen: shouldSkipSetup,
       isQueuePaused: false,
       openingHours: input.openingHours?.trim() || '10:00 AM – 09:00 PM',
       phone: input.phone?.trim() || '+91 98450 00000',
       avgServiceDuration: Number(input.avgServiceDuration) || 25,
-      lastUpdated: 'Just now',
+      lastUpdated: 'Just registered',
       coverImage: SALON_IMAGES.discover,
       gallery: [SALON_IMAGES.discover, SALON_IMAGES.urban],
-      categories: ['Haircut', 'Hair Styling'],
+      categories: ['Haircut', 'Beard', 'Facial'],
       featuredTags: ['Recommended For You'],
       services: [
         {
           id: `srv-${Date.now()}-1`,
-          name: input.initialServiceName?.trim() || 'Signature Haircut',
+          name: input.initialServiceName?.trim() || 'Haircut',
           category: 'Haircut',
-          price: Number(input.initialServicePrice) || 250,
-          duration: Number(input.avgServiceDuration) || 30,
+          price: Number(input.initialServicePrice) || 200,
+          duration: 25,
           popular: true,
-          description: 'Core studio service.',
+          description: 'Classic precision haircut & styling.',
+        },
+        {
+          id: `srv-${Date.now()}-2`,
+          name: 'Beard Trim & Styling',
+          category: 'Beard',
+          price: 120,
+          duration: 15,
+          popular: false,
+          description: 'Sharp beard grooming and towel finish.',
+        },
+        {
+          id: `srv-${Date.now()}-3`,
+          name: 'Hair Wash & Facial',
+          category: 'Facial',
+          price: 450,
+          duration: 40,
+          popular: false,
+          description: 'Deep cleanse facial & refreshing wash.',
         },
       ],
       staff: [
         {
           id: `stf-${Date.now()}-1`,
-          name: input.initialStaffName?.trim() || 'Lead Stylist',
-          role: 'Senior Stylist',
-          specialization: 'Hair & Styling',
+          name: input.initialStaffName?.trim() || ownerName,
+          role: 'Owner & Lead Stylist',
+          specialization: 'All Salon Services',
           rating: 5.0,
           available: true,
         },
@@ -756,6 +932,14 @@ export function SalonDataProvider({ children }) {
 
     setSalons((prev) => [newSalon, ...prev]);
     setActiveOwnerSalonId(newSalon.id);
+    if (shouldAutoSignIn) {
+      setVendorSession({
+        isAuthenticated: true,
+        salonId: newSalon.id,
+        vendorName: ownerName.split(' ')[0] || ownerName,
+        phone: newSalon.phone,
+      });
+    }
     return newSalon;
   }
 
@@ -777,6 +961,12 @@ export function SalonDataProvider({ children }) {
     setNotifications(INITIAL_NOTIFICATIONS);
     setSelectedLocation(LOCATIONS[0]);
     setActiveOwnerSalonId('salon-urban');
+    setVendorSession({
+      isAuthenticated: false,
+      salonId: 'salon-urban',
+      vendorName: 'Rohan',
+      phone: '+91 98260 11223',
+    });
     await clearSalonAppState();
   }
 
@@ -801,6 +991,9 @@ export function SalonDataProvider({ children }) {
     unreadNotificationsCount,
     activeOwnerSalonId,
     setActiveOwnerSalonId,
+    vendorSession,
+    loginVendor,
+    logoutVendor,
     activeUserQueueEntry,
     getActiveUserQueueForSalon,
     getEntryTurnDetails,
@@ -830,6 +1023,7 @@ export function SalonDataProvider({ children }) {
     addSalonStaff,
     toggleStaffAvailability,
     updateSalonProfile,
+    completeVendorSetup,
     registerNewSalon,
     markNotificationRead,
     markAllNotificationsRead,

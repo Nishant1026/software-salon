@@ -7,7 +7,7 @@ import CustomButton from '../../components/CustomButton';
 import Header from '../../components/Header';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useSalonData } from '../../context/SalonDataContext';
-import { formatDurationLabel } from '../../utils/queueEngine';
+import { formatClockAfterMinutes, formatDurationLabel } from '../../utils/queueEngine';
 
 const STEP_NODES = [0, 1, 2, 3, 4];
 const RING_SIZE = 204;
@@ -151,24 +151,28 @@ export default function LiveQueueScreen({ navigation, route }) {
             })}
           </View>
 
-          <Text style={styles.salonCaption}>
-            {salon.name} • {entry.serviceSummary}
-            {!isServing && !isCancelled && !isCompleted && turnDetails.leaveHomeInMinutes > 0
-              ? `\nStep out in ~${formatDurationLabel(turnDetails.leaveHomeInMinutes)}`
-              : ''}
-          </Text>
+          <View style={styles.leavePill}>
+            <Text style={styles.leavePillText}>
+              {isServing
+                ? 'Your chair is ready — head in now!'
+                : isCancelled || isCompleted
+                ? `${salon.name} • ${entry.serviceSummary}`
+                : turnDetails.leaveHomeInMinutes === 0 || aheadCount <= 1
+                ? 'Head to salon now — your turn is next!'
+                : `Leave home around ${formatClockAfterMinutes(turnDetails.leaveHomeInMinutes)} (in ~${formatDurationLabel(turnDetails.leaveHomeInMinutes)})`}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.bottomActions}>
           {!isCancelled && !isCompleted ? (
             <>
               <CustomButton
-                title="Test Owner Queue Controls"
-                variant="primary"
-                onPress={() => {
-                  navigation.popToTop();
-                  setAppMode('owner');
-                }}
+                title="View Salon Details"
+                variant="secondary"
+                onPress={() =>
+                  navigation.navigate('SalonDetails', { salonId: salon.id })
+                }
               />
               <CustomButton
                 title="Cancel Queue"
@@ -302,9 +306,19 @@ const styles = StyleSheet.create({
   timelineLineActive: {
     backgroundColor: COLORS.accent,
   },
-  salonCaption: {
-    ...TYPOGRAPHY.caption,
+  leavePill: {
     marginTop: SPACING.lg,
+    backgroundColor: COLORS.accentSoft,
+    borderWidth: 1,
+    borderColor: COLORS.accentBorder,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: SPACING.base,
+    paddingVertical: 10,
+  },
+  leavePillText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.accentLight,
     textAlign: 'center',
   },
   bottomActions: {
